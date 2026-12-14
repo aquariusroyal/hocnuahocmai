@@ -70,7 +70,7 @@ function beep(ok) {
 }
 function confetti() {
   const d = document.createElement('div'); d.className = 'confetti';
-  d.innerHTML = Array.from({ length: 34 }, () => `<i style="left:${Math.random() * 100}%;animation-delay:${Math.random() * .8}s">${pick(['🎉', '⭐', '✨', '🎊', '🌟'])}</i>`).join('');
+  d.innerHTML = Array.from({ length: 34 }, () => `<i style="left:${Math.random() * 100}%;animation-delay:${Math.random() * .8}s">${pick(['🎄', '⭐', '❄️', '🎁', '🔔', '🎅'])}</i>`).join('');
   document.body.appendChild(d); setTimeout(() => d.remove(), 3800);
 }
 
@@ -218,7 +218,7 @@ function home() {
   const learned = Object.keys(S.learned).length;
   const bdg = [['🌱', 'Bài đầu tiên', totalDone >= 1], ['📚', 'Biết 50 từ', learned >= 50], ['🔥', 'Chuỗi 3 ngày', S.streak >= 3], ['💎', '500 XP', S.xp >= 500], ['🏅', '10 bài xong', totalDone >= 10], ['🎓', 'Hoàn thành tất cả', totalDone >= LESSONS.length]];
   app.innerHTML = `
-    <div class="hero"><div class="owl">🦉</div><div style="flex:1;min-width:220px"><h1>Xin chào! Học tiếng Anh thật vui 👋</h1>
+    <div class="hero"><div class="owl">🎅</div><div style="flex:1;min-width:220px"><h1>Merry Christmas! Cùng học tiếng Anh nào 🎄</h1>
       <p>${LESSONS.length} bài học · ${ALL.length} từ & câu · 5 kiểu học · 4 trò chơi. Mỗi ngày chỉ cần 10 phút!</p>
       <a class="btn" href="#lesson-${nextL.id}">${totalDone ? 'Tiếp tục: ' : 'Bắt đầu: '}${nextL.emoji} ${nextL.title}</a></div></div>
     <div class="stats"><div class="stat"><b>${S.streak}🔥</b><span>Ngày liên tiếp</span></div><div class="stat"><b>${S.xp}⭐</b><span>Điểm XP</span></div>
