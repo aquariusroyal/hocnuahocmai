@@ -204,7 +204,7 @@ function session({ title, backHref, qs, lessonId, kind, again }) {
     const w = qs[i].w;
     fb.className = 'fb ' + (ok ? 'good' : 'bad');
     fb.innerHTML = `<div><b>${ok ? pick(PRAISE) : 'Chưa đúng. Đáp án:'}</b>${ok ? '' : '<div>' + ans + '</div>'}
-      ${w ? `<div class="fbx"><span class="ipa">${w.en} ${ipa(w)}</span>${exHTML(w, true)}</div>` : ''}</div><button class="btn" id="nx">${i === qs.length - 1 ? 'Xem kết quả' : 'Tiếp tục'}</button>`;
+      ${w ? `<div class="fbx"><span class="ipa">${w.en} ${ipa(w)}</span>${exHTML(w, true)}</div>` : ''}${qs[i].note ? `<div class="fbx">💡 ${qs[i].note}</div>` : ''}</div><button class="btn" id="nx">${i === qs.length - 1 ? 'Xem kết quả' : 'Tiếp tục'}</button>`;
     if (w) bindSx(fb, w);
     const nx = $('#nx'); nx.onclick = () => { i++; next(); }; nx.focus();
   }
@@ -234,7 +234,7 @@ function home() {
   const bdg = [['🌱', 'Bài đầu tiên', totalDone >= 1], ['📚', 'Biết 50 từ', learned >= 50], ['🔥', 'Chuỗi 3 ngày', S.streak >= 3], ['💎', '500 XP', S.xp >= 500], ['🏅', '10 bài xong', totalDone >= 10], ['🎓', 'Hoàn thành tất cả', totalDone >= LESSONS.length]];
   app.innerHTML = `
     <div class="hero"><div class="owl">🎅</div><div style="flex:1;min-width:220px"><h1>Merry Christmas! Cùng học tiếng Anh nào 🎄</h1>
-      <p>${LESSONS.length} bài học · ${ALL.length} từ & câu · 6 kiểu học · 4 trò chơi. Mỗi ngày chỉ cần 10 phút!</p>
+      <p>${LESSONS.length} bài học · ${ALL.length} từ & câu · 6 kiểu học · ${GAMES.length} trò chơi · Viết lại câu. Mỗi ngày chỉ cần 10 phút!</p>
       <a class="btn" href="#lesson-${nextL.id}">${totalDone ? 'Tiếp tục: ' : 'Bắt đầu: '}${nextL.emoji} ${nextL.title}</a></div></div>
     <div class="stats"><div class="stat"><b>${S.streak}🔥</b><span>Ngày liên tiếp</span></div><div class="stat"><b>${S.xp}⭐</b><span>Điểm XP</span></div>
       <div class="stat"><b>${learned}</b><span>Từ đã học</span></div><div class="stat"><b>${totalDone}/${LESSONS.length}</b><span>Bài hoàn thành</span></div></div>
@@ -244,7 +244,7 @@ function home() {
         <div class="bar"><i style="width:${d / lv.lessons.length * 100}%"></i></div><p style="margin:.4em 0 0">${d}/${lv.lessons.length} bài</p></a>`;
     }).join('')}</div>
     <h2>Huy hiệu</h2><div class="badges">${bdg.map(([e, n, ok]) => `<span class="badge ${ok ? '' : 'lock'}">${e} ${n}</span>`).join('')}</div>
-    <h2>Chơi để nhớ lâu hơn</h2><a class="btn light" href="#games">🎮 Vào khu trò chơi</a>`;
+    <h2>Luyện thêm</h2><div class="row" style="justify-content:flex-start"><a class="btn light" href="#rewrite">✍️ Viết lại câu</a><a class="btn light" href="#games">🎮 Vào khu trò chơi (${GAMES.length} trò)</a></div>`;
 }
 
 function levelView(id) {
@@ -273,10 +273,7 @@ function lessonView(id) {
       return `<a class="act ${b >= 60 ? 'done' : ''}" href="#${a.k === 'learn' ? 'learn' : 'quiz'}-${l.id}${a.k === 'learn' ? '' : '-' + a.k}"><span class="ico">${a.ico}</span><span><b>${a.name}</b><small>${b ? 'Tốt nhất: ' + b + '% ' + starsOf(b) : a.desc}</small></span></a>`;
     }).join('')}</div>
     <h2>Chơi game với bài này</h2><div class="acts">
-      <a class="act" href="#game-memory-${l.id}"><span class="ico">🧠</span><span><b>Lật thẻ</b><small>Tìm cặp giống nhau</small></span></a>
-      <a class="act" href="#game-hangman-${l.id}"><span class="ico">🪢</span><span><b>Đoán chữ</b><small>Treo cổ phiên bản vui</small></span></a>
-      <a class="act" href="#game-speed-${l.id}"><span class="ico">⚡</span><span><b>Siêu tốc 60s</b><small>Trả lời thật nhanh</small></span></a>
-      <a class="act" href="#game-reflex-${l.id}"><span class="ico">🎯</span><span><b>Phản xạ</b><small>Nghe và bấm đúng thẻ</small></span></a></div>
+      ${GAMES.map(g => `<a class="act" href="#game-${g.k}-${l.id}"><span class="ico">${g.ico}</span><span><b>${g.name}</b><small>${g.short}</small></span></a>`).join('')}</div>
     <p style="margin-top:20px">${idx < l.level.lessons.length - 1 ? `<a class="btn light" href="#lesson-${l.level.lessons[idx + 1].id}">Bài tiếp theo →</a>` : ''}</p>`;
   let pw = null; onLeave(() => pw && pw.destroy());
   $$('.word', app).forEach(b => b.onclick = () => {
@@ -337,10 +334,16 @@ function quiz(id, kind) {
 
 /* ---------- Khu trò chơi ---------- */
 const GAMES = [
-  { k: 'memory', ico: '🧠', name: 'Lật thẻ trí nhớ', desc: 'Ghép từ tiếng Anh với nghĩa của nó.' },
-  { k: 'hangman', ico: '🪢', name: 'Đoán chữ', desc: 'Đoán từng chữ cái, tối đa sai 6 lần.' },
-  { k: 'speed', ico: '⚡', name: 'Siêu tốc 60 giây', desc: 'Trả lời đúng càng nhiều càng tốt.' },
-  { k: 'reflex', ico: '🎯', name: 'Phản xạ nhanh', desc: 'Nghe + đọc nghĩa, bấm đúng thẻ trước khi hết giờ.' },
+  { k: 'memory', ico: '🧠', name: 'Lật thẻ trí nhớ', short: 'Tìm cặp giống nhau', desc: 'Ghép từ tiếng Anh với nghĩa của nó.' },
+  { k: 'match', ico: '🔗', name: 'Nối cặp', short: 'Nối Anh – Việt', desc: 'Nối từ tiếng Anh với nghĩa tiếng Việt qua 3 vòng.' },
+  { k: 'balloon', ico: '🎈', name: 'Bắn bóng bay', short: 'Bấm đúng quả bóng', desc: 'Nghe và đọc nghĩa, bấm đúng bóng bay trước khi bay mất.' },
+  { k: 'rain', ico: '🌧️', name: 'Mưa chữ', short: 'Gõ trước khi rơi', desc: 'Gõ từ tiếng Anh của hình đang rơi trước khi chạm đất.' },
+  { k: 'search', ico: '🔍', name: 'Tìm từ ẩn', short: 'Ô chữ tiếng Anh', desc: 'Tìm các từ tiếng Anh giấu trong bảng chữ cái.' },
+  { k: 'race', ico: '🛷', name: 'Đua tuần lộc', short: 'Đua với tuần lộc', desc: 'Trả lời đúng để xe trượt tuyết về đích trước tuần lộc.' },
+  { k: 'tf', ico: '✅', name: 'Đúng hay Sai', short: 'Đúng/Sai tốc độ', desc: 'Từ này có đúng nghĩa không? Quyết định thật nhanh.' },
+  { k: 'hangman', ico: '🪢', name: 'Đoán chữ', short: 'Đoán từng chữ cái', desc: 'Đoán từng chữ cái, tối đa sai 6 lần.' },
+  { k: 'speed', ico: '⚡', name: 'Siêu tốc 60 giây', short: 'Trả lời thật nhanh', desc: 'Trả lời đúng càng nhiều càng tốt.' },
+  { k: 'reflex', ico: '🎯', name: 'Phản xạ nhanh', short: 'Nghe và bấm đúng thẻ', desc: 'Nghe + đọc nghĩa, bấm đúng thẻ trước khi hết giờ.' },
 ];
 function gamesHub() {
   setNav('games');
@@ -353,7 +356,7 @@ function gamesHub() {
 }
 function game(kind, scope) {
   setNav('games');
-  const f = { memory: gMemory, hangman: gHangman, speed: gSpeed, reflex: gReflex }[kind];
+  const f = { memory: gMemory, hangman: gHangman, speed: gSpeed, reflex: gReflex, match: gMatch, balloon: gBalloon, rain: gRain, search: gSearch, race: gRace, tf: gTF }[kind];
   if (!f) return gamesHub();
   f(scope || 'all');
 }
@@ -480,6 +483,7 @@ function route() {
     case 'lesson': return lessonView(b);
     case 'learn': return learn(b);
     case 'quiz': return quiz(b, c);
+    case 'rewrite': return b ? rewriteRun(b) : rewriteHub();
     case 'games': return gamesHub();
     case 'game': return game(b, c);
     default: return home();
