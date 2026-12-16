@@ -38,13 +38,16 @@ function rewriteHub() {
   setNav('rewrite');
   const sets = window.REWRITE || [];
   if (!sets.length) { app.innerHTML = '<h1>✍️ Viết lại câu</h1><p class="sub">Chưa có dữ liệu bài tập.</p>'; return; }
-  const lv = id => LEVELS.find(l => l.id === id) || LEVELS[0];
-  app.innerHTML = `<h1>✍️ Viết lại câu</h1><p class="sub">Đọc câu gốc và yêu cầu, rồi gõ lại câu mới (phủ định, nghi vấn, quá khứ, bị động, điều kiện, tường thuật…). Dùng viết tắt như don't hay I'm đều được.</p>
-    <div class="grid">${sets.map(s => {
-      const b = bestOf('rw-' + s.id, 'rewrite'), L = lv(s.level);
-      return `<a class="card" style="--c:${L.color}" href="#rewrite-${s.id}"><div class="ico">${s.emoji}</div><h3>${s.title}</h3>
-        <p>${L.name} · ${s.items.length} câu</p><div class="bar"><i style="width:${b}%"></i></div><p class="stars" style="margin:.4em 0 0">${b ? b + '% ' + starsOf(b) : '&nbsp;'}</p></a>`;
-    }).join('')}</div>`;
+  const total = sets.reduce((n, s) => n + s.items.length, 0);
+  app.innerHTML = `<h1>✍️ Viết lại câu</h1><p class="sub">${sets.length} bộ · ${total} câu. Đọc câu gốc và yêu cầu, rồi gõ lại câu mới (phủ định, nghi vấn, quá khứ, bị động, điều kiện, tường thuật…). Dùng viết tắt như don't hay I'm đều được.</p>
+    ${LEVELS.map(L => {
+      const ss = sets.filter(s => s.level === L.id); if (!ss.length) return '';
+      return `<h2>${L.emoji} ${L.name}</h2><div class="grid">${ss.map(s => {
+        const b = bestOf('rw-' + s.id, 'rewrite');
+        return `<a class="card" style="--c:${L.color}" href="#rewrite-${s.id}"><div class="ico">${s.emoji}</div><h3>${s.title}</h3>
+          <p>${s.items.length} câu</p><div class="bar"><i style="width:${b}%"></i></div><p class="stars" style="margin:.4em 0 0">${b ? b + '% ' + starsOf(b) : '&nbsp;'}</p></a>`;
+      }).join('')}</div>`;
+    }).join('')}`;
 }
 
 function rewriteRun(id) {

@@ -4,10 +4,15 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const app = $('#app');
 
 /* ---------- Dữ liệu ---------- */
-LEVELS.forEach(lv => lv.lessons.forEach(ls => {
-  ls.level = lv;
-  ls.words = ls.words.map(([en, vi, e]) => ({ en, vi, e, lesson: ls }));
-}));
+const seenWords = new Set();                       // mỗi từ chỉ xuất hiện 1 lần trong toàn bộ web
+LEVELS.forEach(lv => {
+  lv.lessons.forEach(ls => {
+    ls.level = lv;
+    ls.words = ls.words.filter(w => { const k = w[0].toLowerCase(); if (seenWords.has(k)) return false; seenWords.add(k); return true; })
+      .map(([en, vi, e]) => ({ en, vi, e, lesson: ls }));
+  });
+  lv.lessons = lv.lessons.filter(ls => ls.words.length >= 6);   // bỏ bài quá ít từ sau khi khử trùng
+});
 const LESSONS = LEVELS.flatMap(l => l.lessons);
 const ALL = (() => { const seen = new Set(); return LESSONS.flatMap(l => l.words).filter(w => !seen.has(w.en.toLowerCase()) && seen.add(w.en.toLowerCase())); })();
 const getLesson = id => LESSONS.find(l => l.id === id);
