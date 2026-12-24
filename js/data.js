@@ -1,7 +1,7 @@
 // Dữ liệu bài học: mỗi từ = [tiếng Anh, tiếng Việt, emoji]
 const LEVELS = [
   {
-    id: 1, name: "Cấp 1 · Làm quen", sub: "Bảng chữ cái, chào hỏi, số đếm, màu sắc", emoji: "🎄", color: "#c62828",
+    id: 1, name: "Cấp 1 · Làm quen", sub: "Bảng chữ cái, chào hỏi, số đếm, màu sắc", emoji: "🌸", color: "#c62828",
     lessons: [
       { id: "abc1", title: "ABC (A–M)", emoji: "🔤", tip: "Mỗi chữ cái đi kèm 1 từ quen thuộc. Bấm 🔊 để nghe phát âm chuẩn Mỹ.", words: [
         ["Apple","Quả táo","🍎"],["Ball","Quả bóng","⚽"],["Cat","Con mèo","🐱"],["Dog","Con chó","🐶"],["Egg","Quả trứng","🥚"],["Fish","Con cá","🐟"],
@@ -21,7 +21,7 @@ const LEVELS = [
     ]
   },
   {
-    id: 2, name: "Cấp 2 · Từ vựng cơ bản", sub: "Gia đình, động vật, đồ ăn, cơ thể", emoji: "⛄", color: "#2e7d32",
+    id: 2, name: "Cấp 2 · Từ vựng cơ bản", sub: "Gia đình, động vật, đồ ăn, cơ thể", emoji: "🏮", color: "#2e7d32",
     lessons: [
       { id: "family", title: "Gia đình", emoji: "👪", tip: "my + danh từ = của tôi: my mother (mẹ của tôi), my friend (bạn của tôi).", words: [
         ["Mother","Mẹ","👩"],["Father","Bố","👨"],["Sister","Chị / em gái","👧"],["Brother","Anh / em trai","👦"],["Grandmother","Bà","👵"],
@@ -41,7 +41,7 @@ const LEVELS = [
     ]
   },
   {
-    id: 3, name: "Cấp 3 · Đời sống hằng ngày", sub: "Động từ, nhà cửa, trường học, thành phố, nghề nghiệp", emoji: "🎁", color: "#d4a017",
+    id: 3, name: "Cấp 3 · Đời sống hằng ngày", sub: "Động từ, nhà cửa, trường học, thành phố, nghề nghiệp", emoji: "🧧", color: "#d4a017",
     lessons: [
       { id: "verbs", title: "Động từ thông dụng", emoji: "🏃", tip: "I / you / we / they + động từ gốc (I eat). He / she / it + động từ thêm -s (she eats).", words: [
         ["Eat","Ăn","🍽️"],["Drink","Uống","🥤"],["Sleep","Ngủ","😴"],["Run","Chạy","🏃"],["Walk","Đi bộ","🚶"],["Read","Đọc","📖"],
@@ -64,7 +64,7 @@ const LEVELS = [
     ]
   },
   {
-    id: 4, name: "Cấp 4 · Giao tiếp đầu tiên", sub: "Cảm xúc, thời gian, phương tiện, câu giao tiếp", emoji: "🔔", color: "#1565c0",
+    id: 4, name: "Cấp 4 · Giao tiếp đầu tiên", sub: "Cảm xúc, thời gian, phương tiện, câu giao tiếp", emoji: "🎆", color: "#1565c0",
     lessons: [
       { id: "feel", title: "Cảm xúc & tính từ", emoji: "😊", tip: "I am + tính từ: I am happy (Tôi vui). Rút gọn: I'm happy.", words: [
         ["Happy","Vui vẻ","😊"],["Sad","Buồn","😢"],["Angry","Tức giận","😠"],["Tired","Mệt","😩"],["Hungry","Đói","🤤"],["Thirsty","Khát","🥵"],
@@ -82,7 +82,7 @@ const LEVELS = [
     ]
   },
   {
-    id: 5, name: "Cấp 5 · Mở rộng vốn từ", sub: "Mua sắm, du lịch, sức khỏe, công nghệ, thiên nhiên, quá khứ", emoji: "🦌", color: "#ad1457",
+    id: 5, name: "Cấp 5 · Mở rộng vốn từ", sub: "Mua sắm, du lịch, sức khỏe, công nghệ, thiên nhiên, quá khứ", emoji: "🍊", color: "#ad1457",
     lessons: [
       { id: "shop", title: "Mua sắm", emoji: "🛍️", tip: "Hỏi giá: How much is this? Muốn giảm giá: Can I have a discount?", words: [
         ["Price","Giá tiền","🏷️"],["Cheap","Rẻ","💸"],["Expensive","Đắt","💎"],["Discount","Giảm giá","🔖"],["Receipt","Hóa đơn","🧾"],["Customer","Khách hàng","🧑‍💼"],
@@ -105,7 +105,7 @@ const LEVELS = [
     ]
   },
   {
-    id: 6, name: "Cấp 6 · Trung cấp", sub: "Tính cách, công việc, môi trường, cụm động từ, câu hỏi & thì", emoji: "🌟", color: "#00897b",
+    id: 6, name: "Cấp 6 · Trung cấp", sub: "Tính cách, công việc, môi trường, cụm động từ, câu hỏi & thì", emoji: "🌼", color: "#00897b",
     lessons: [
       { id: "traits", title: "Tính cách", emoji: "🧠", tip: "Thêm very / quite / really trước tính từ để nhấn mạnh: very honest, really creative.", words: [
         ["Honest","Trung thực","🤞"],["Brave","Dũng cảm","🦸"],["Polite","Lịch sự","🙇"],["Lazy","Lười biếng","🦥"],["Generous","Hào phóng","🎁"],["Curious","Tò mò","🧐"],
@@ -130,7 +130,7 @@ const LEVELS = [
     ]
   },
   {
-    id: 7, name: "Cấp 7 · Nâng cao", sub: "Danh từ trừu tượng, tính từ nâng cao, thành ngữ, câu phức", emoji: "❄️", color: "#5c6bc0",
+    id: 7, name: "Cấp 7 · Nâng cao", sub: "Danh từ trừu tượng, tính từ nâng cao, thành ngữ, câu phức", emoji: "🎋", color: "#5c6bc0",
     lessons: [
       { id: "abstract", title: "Danh từ trừu tượng", emoji: "💭", tip: "Nhiều danh từ trừu tượng có đuôi -tion, -ment, -ness, -ity: achievement, happiness, responsibility.", words: [
         ["Opportunity","Cơ hội","🚪"],["Experience","Kinh nghiệm","🧭"],["Knowledge","Kiến thức","📚"],["Challenge","Thử thách","🧗"],["Achievement","Thành tựu","🏆"],["Responsibility","Trách nhiệm","⚖️"],
@@ -154,7 +154,7 @@ const LEVELS = [
     ]
   },
   {
-    id: 8, name: "Cấp 8 · Thành thạo", sub: "Từ học thuật, liên từ nghị luận, thành ngữ & câu nâng cao", emoji: "🎅", color: "#ef6c00",
+    id: 8, name: "Cấp 8 · Thành thạo", sub: "Từ học thuật, liên từ nghị luận, thành ngữ & câu nâng cao", emoji: "🐲", color: "#ef6c00",
     lessons: [
       { id: "academic", title: "Từ học thuật", emoji: "🎓", tip: "Từ học thuật thường gốc Latin, dài và trang trọng. Hay gặp trong IELTS, TOEFL và bài báo khoa học.", words: [
         ["Substantial","Đáng kể, lớn","📦"],["Elaborate","Trình bày chi tiết","🖊️"],["Persuade","Thuyết phục","🗣️"],["Hypothesis","Giả thuyết","🧪"],["Phenomenon","Hiện tượng","🌠"],["Consequence","Hậu quả","💥"],

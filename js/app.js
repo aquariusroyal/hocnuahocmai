@@ -28,7 +28,7 @@ const ACTS = [
 
 /* ---------- Lưu trữ ---------- */
 const SAVE = 'english-start-v1';
-const fresh = () => ({ xp: 0, streak: 0, last: '', done: {}, learned: {}, mute: false });
+const fresh = () => ({ xp: 0, streak: 0, last: '', done: {}, learned: {}, mute: false, srs: {}, fav: {}, daily: {}, goal: 50, placed: 0 });
 let S = (() => { try { return Object.assign(fresh(), JSON.parse(localStorage.getItem(SAVE) || '{}')); } catch { return fresh(); } })();
 const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch {} updateChips(); };
 const dayStr = d => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
@@ -40,7 +40,7 @@ function touchDay() {
   S.last = t; save();
 }
 function updateChips() { $('#xp').textContent = S.xp; $('#streak').textContent = S.streak; $('#mute').textContent = S.mute ? '🔕' : '🔔'; }
-function addXP(n) { S.xp += n; save(); }
+function addXP(n) { S.xp += n; S.daily[dayNum()] = todayXP() + n; save(); }
 const bestOf = (lid, k) => S.done[lid + ':' + k] || 0;
 function record(lid, k, pct) { const key = lid + ':' + k; if (pct > (S.done[key] || 0)) S.done[key] = pct; save(); }
 const lessonDone = l => ACTS.filter(a => bestOf(l.id, a.k) >= 60).length;
@@ -82,7 +82,7 @@ function beep(ok) {
 }
 function confetti() {
   const d = document.createElement('div'); d.className = 'confetti';
-  d.innerHTML = Array.from({ length: 34 }, () => `<i style="left:${Math.random() * 100}%;animation-delay:${Math.random() * .8}s">${pick(['🎄', '⭐', '❄️', '🎁', '🔔', '🎅'])}</i>`).join('');
+  d.innerHTML = Array.from({ length: 34 }, () => `<i style="left:${Math.random() * 100}%;animation-delay:${Math.random() * .8}s">${pick(['🌸', '🌼', '🧧', '🎆', '🏮', '⭐'])}</i>`).join('');
   document.body.appendChild(d); setTimeout(() => d.remove(), 3800);
 }
 
@@ -204,7 +204,7 @@ function session({ title, backHref, qs, lessonId, kind, again }) {
   };
   function submit(ok, ans, instant) {
     if (locked) return; locked = true;
-    if (ok) { correct++; addXP(10); } beep(ok);
+    if (ok) { correct++; addXP(10); } beep(ok); srsAnswer(qs[i].w, ok);
     if (instant) { i++; next(); return; }
     const w = qs[i].w;
     fb.className = 'fb ' + (ok ? 'good' : 'bad');
@@ -236,19 +236,19 @@ function home() {
   const totalDone = LESSONS.reduce((s, l) => s + (lessonDone(l) >= 4 ? 1 : 0), 0);
   const nextL = LESSONS.find(l => lessonDone(l) < 4) || LESSONS[0];
   const learned = Object.keys(S.learned).length;
-  const bdg = [['🌱', 'Bài đầu tiên', totalDone >= 1], ['📚', 'Biết 50 từ', learned >= 50], ['🔥', 'Chuỗi 3 ngày', S.streak >= 3], ['💎', '500 XP', S.xp >= 500], ['🏅', '10 bài xong', totalDone >= 10], ['🎓', 'Hoàn thành tất cả', totalDone >= LESSONS.length]];
   app.innerHTML = `
-    <div class="hero"><div class="owl">🎅</div><div style="flex:1;min-width:220px"><h1>Merry Christmas! Cùng học tiếng Anh nào 🎄</h1>
+    <div class="hero"><div class="owl">🐐</div><div style="flex:1;min-width:220px"><h1>Chúc Mừng Năm Mới! Khai xuân học tiếng Anh 🌸</h1>
       <p>${LESSONS.length} bài học · ${ALL.length} từ & câu · 6 kiểu học · ${GAMES.length} trò chơi · Viết lại câu. Mỗi ngày chỉ cần 10 phút!</p>
       <a class="btn" href="#lesson-${nextL.id}">${totalDone ? 'Tiếp tục: ' : 'Bắt đầu: '}${nextL.emoji} ${nextL.title}</a></div></div>
     <div class="stats"><div class="stat"><b>${S.streak}🔥</b><span>Ngày liên tiếp</span></div><div class="stat"><b>${S.xp}⭐</b><span>Điểm XP</span></div>
       <div class="stat"><b>${learned}</b><span>Từ đã học</span></div><div class="stat"><b>${totalDone}/${LESSONS.length}</b><span>Bài hoàn thành</span></div></div>
+    ${goalHTML()}
     <h2>Chọn cấp độ</h2><div class="grid">${LEVELS.map(lv => {
       const d = lv.lessons.filter(l => lessonDone(l) >= 4).length;
       return `<a class="card" style="--c:${lv.color}" href="#level-${lv.id}"><div class="ico">${lv.emoji}</div><h3>${lv.name}</h3><p>${lv.sub}</p>
         <div class="bar"><i style="width:${d / lv.lessons.length * 100}%"></i></div><p style="margin:.4em 0 0">${d}/${lv.lessons.length} bài</p></a>`;
     }).join('')}</div>
-    <h2>Huy hiệu</h2><div class="badges">${bdg.map(([e, n, ok]) => `<span class="badge ${ok ? '' : 'lock'}">${e} ${n}</span>`).join('')}</div>
+    <h2>Huy hiệu</h2>${badgesHTML()}
     <h2>Luyện thêm</h2><div class="row" style="justify-content:flex-start"><a class="btn light" href="#rewrite">✍️ Viết lại câu</a><a class="btn light" href="#games">🎮 Vào khu trò chơi (${GAMES.length} trò)</a></div>`;
 }
 
@@ -256,12 +256,17 @@ function levelView(id) {
   setNav('home');
   const lv = LEVELS.find(l => l.id === id); if (!lv) return home();
   app.innerHTML = `<a class="crumb" href="#home">← Tất cả cấp độ</a><h1>${lv.emoji} ${lv.name}</h1><p class="sub">${lv.sub}</p>
+    <input class="inp" id="lf" autocomplete="off" placeholder="🔍 Lọc ${lv.lessons.length} bài theo tên…" style="width:100%;max-width:100%;margin-bottom:14px">
     <div class="grid">${lv.lessons.map((l, i) => {
       const d = lessonDone(l), best = Math.max(0, ...ACTS.slice(1).map(a => bestOf(l.id, a.k)));
       return `<a class="card" style="--c:${lv.color}" href="#lesson-${l.id}"><div class="ico">${l.emoji}</div><h3>Bài ${i + 1}: ${l.title}</h3>
         <p>${l.words.length} từ · ${d}/${ACTS.length} hoạt động ${d >= 4 ? '✅' : ''}</p><div class="bar"><i style="width:${d / ACTS.length * 100}%"></i></div>
         <p class="stars" style="margin:.4em 0 0">${starsOf(best) || '&nbsp;'}</p></a>`;
     }).join('')}</div>`;
+  $('#lf').oninput = e => {
+    const k = plain(e.target.value);
+    $$('.grid .card', app).forEach(c => c.style.display = plain($('h3', c).textContent).includes(k) ? '' : 'none');
+  };
 }
 
 function lessonView(id) {
@@ -285,9 +290,9 @@ function lessonView(id) {
     const w = l.words[+b.dataset.i], eb = $('#exbox'); say(w.en);
     $$('.word', app).forEach(x => x.classList.toggle('sel', x === b));
     eb.hidden = false;
-    eb.innerHTML = `<div class="exhead"><span class="big-emoji" style="font-size:2.6rem">${w.e}</span><div><b class="prompt" style="font-size:1.5rem">${w.en}</b> <button class="spk sm" data-w>🔊</button><div class="ipa">${ipa(w)}</div><div>${w.vi}</div></div></div>
+    eb.innerHTML = `<div class="exhead"><span class="big-emoji" style="font-size:2.6rem">${w.e}</span><div><b class="prompt" style="font-size:1.5rem">${w.en}</b> <button class="spk sm" data-w>🔊</button> ${favBtn(w)}<div class="ipa">${ipa(w)}</div><div>${w.vi}</div></div></div>
       ${exHTML(w, true) || ''}<details class="mic-d"><summary>🎤 Luyện nói từ này</summary><div id="pwl"></div></details>`;
-    $('[data-w]', eb).onclick = () => say(w.en); bindSx(eb, w);
+    $('[data-w]', eb).onclick = () => say(w.en); bindSx(eb, w); bindFav(eb);
     if (pw) { pw.destroy(); pw = null; }
     $('.mic-d', eb).ontoggle = e => { if (e.target.open && !pw) pw = pronWidget($('#pwl', eb), w); };
     eb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -301,10 +306,10 @@ function learn(id) {
   let deck = l.words, i = 0, fpw = null; onLeave(() => fpw && fpw.destroy());
   const draw = () => {
     if (fpw) { fpw.destroy(); fpw = null; }
-    const w = deck[i]; S.learned[w.en] = 1; save();
+    const w = deck[i]; S.learned[w.en] = 1; srsSeen(w); save();
     app.innerHTML = `<div class="sess"><div class="sess-top"><a href="#lesson-${l.id}">✕</a><div class="bar"><i style="width:${(i + 1) / deck.length * 100}%"></i></div><b>${i + 1}/${deck.length}</b></div>
       <p class="sub" style="text-align:center">Bấm vào thẻ để lật · 🔊 để nghe</p>
-      <div class="flash" id="fl"><div class="flash-in"><div class="face"><div class="big-emoji">${w.e}</div><div class="t">${w.en}</div><div class="ipa">${ipa(w)}</div><button class="spk" id="sp">🔊</button></div>
+      <div class="flash" id="fl"><div class="flash-in"><div class="face"><div class="big-emoji">${w.e}</div><div class="t">${w.en}</div><div class="ipa">${ipa(w)}</div><div><button class="spk" id="sp">🔊</button> ${favBtn(w)}</div></div>
         <div class="face back"><div class="t">${w.vi}</div><div class="ipa">${w.en} ${ipa(w)}</div>${exHTML(w, true)}</div></div></div>
       <div class="row" style="margin-bottom:12px"><button class="btn light" id="mc">🎤 Luyện nói từ này</button></div>
       <div id="pwf" class="pwf" hidden></div>
@@ -312,7 +317,7 @@ function learn(id) {
       <button class="btn" id="nx">${i === deck.length - 1 ? 'Hoàn thành ✓' : 'Tiếp →'}</button></div></div>`;
     $('#fl').onclick = e => { if (!e.target.closest('button')) $('#fl').classList.toggle('flip'); };
     $('#sp').onclick = () => say(w.en);
-    bindSx($('#fl'), w);
+    bindSx($('#fl'), w); bindFav($('#fl'));
     $('#mc').onclick = () => { const p = $('#pwf'); p.hidden = !p.hidden; if (!p.hidden && !p.firstChild) { fpw = pronWidget(p, w); } };
     $('#pv').onclick = () => { i--; draw(); };
     $('#sh').onclick = () => { deck = shuffle(deck); i = 0; draw(); };
@@ -344,7 +349,7 @@ const GAMES = [
   { k: 'balloon', ico: '🎈', name: 'Bắn bóng bay', short: 'Bấm đúng quả bóng', desc: 'Nghe và đọc nghĩa, bấm đúng bóng bay trước khi bay mất.' },
   { k: 'rain', ico: '🌧️', name: 'Mưa chữ', short: 'Gõ trước khi rơi', desc: 'Gõ từ tiếng Anh của hình đang rơi trước khi chạm đất.' },
   { k: 'search', ico: '🔍', name: 'Tìm từ ẩn', short: 'Ô chữ tiếng Anh', desc: 'Tìm các từ tiếng Anh giấu trong bảng chữ cái.' },
-  { k: 'race', ico: '🛷', name: 'Đua tuần lộc', short: 'Đua với tuần lộc', desc: 'Trả lời đúng để xe trượt tuyết về đích trước tuần lộc.' },
+  { k: 'race', ico: '🐎', name: 'Đua xuân', short: 'Đua với dê vàng', desc: 'Trả lời đúng để ngựa của bạn về đích trước dê vàng.' },
   { k: 'tf', ico: '✅', name: 'Đúng hay Sai', short: 'Đúng/Sai tốc độ', desc: 'Từ này có đúng nghĩa không? Quyết định thật nhanh.' },
   { k: 'hangman', ico: '🪢', name: 'Đoán chữ', short: 'Đoán từng chữ cái', desc: 'Đoán từng chữ cái, tối đa sai 6 lần.' },
   { k: 'speed', ico: '⚡', name: 'Siêu tốc 60 giây', short: 'Trả lời thật nhanh', desc: 'Trả lời đúng càng nhiều càng tốt.' },
@@ -490,6 +495,12 @@ function route() {
     case 'quiz': return quiz(b, c);
     case 'rewrite': return b ? rewriteRun(b) : rewriteHub();
     case 'games': return gamesHub();
+    case 'review': return reviewView();
+    case 'search': return searchView();
+    case 'favs': return favsView();
+    case 'placement': return placementView();
+    case 'dictation': return dictationView();
+    case 'stats': return statsView();
     case 'game': return game(b, c);
     default: return home();
   }

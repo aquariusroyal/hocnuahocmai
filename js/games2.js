@@ -1,4 +1,4 @@
-/* Trò chơi mở rộng: Nối cặp, Bắn bóng bay, Mưa chữ, Tìm từ ẩn, Đua tuần lộc, Đúng/Sai tốc độ
+/* Trò chơi mở rộng: Nối cặp, Bắn bóng bay, Mưa chữ, Tìm từ ẩn, Đua xuân, Đúng/Sai tốc độ
    (dùng các hàm chung của app.js: scopePool, say, beep, gameOver, onLeave, gBack...) */
 const wordsOnly = (scope, f) => scopePool(scope).filter(w => !isPhrase(w) && (!f || f(w)));
 const rnd = n => Math.random() * n | 0;
@@ -151,15 +151,15 @@ function gSearch(scope) {
   run();
 }
 
-/* ---------- 🛷 Đua tuần lộc ---------- */
+/* ---------- 🐎 Đua xuân ---------- */
 function gRace(scope) {
   const run = () => {
     const pool = wordsOnly(scope), GOAL = 10; let me = 0, bot = 0, over = false, wrong = 0, bt;
-    app.innerHTML = `<div class="sess"><div class="sess-top"><a href="${gBack}">✕</a><b>🛷 Đua tuần lộc · về đích trước nhé!</b></div>
-      <div class="track"><div class="lane"><span class="runner" id="me">🛷</span><span class="flag">🏁</span></div><div class="lane"><span class="runner" id="bt">🦌</span><span class="flag">🏁</span></div></div>
+    app.innerHTML = `<div class="sess"><div class="sess-top"><a href="${gBack}">✕</a><b>🐎 Đua xuân · về đích trước nhé!</b></div>
+      <div class="track"><div class="lane"><span class="runner" id="me">🐎</span><span class="flag">🏁</span></div><div class="lane"><span class="runner" id="bt">🐐</span><span class="flag">🏁</span></div></div>
       <div class="qbox" id="qbox"></div></div>`;
     const pos = () => { $('#me').style.left = Math.min(me / GOAL, 1) * 84 + '%'; $('#bt').style.left = Math.min(bot / GOAL, 1) * 84 + '%'; };
-    const end = win => { if (over) return; over = true; clearTimeout(bt); gameOver({ title: win ? 'Bạn thắng! 🎉' : 'Tuần lộc về nhất!', emoji: win ? '🏆' : '🦌', good: win, stars: win ? (wrong <= 2 ? '⭐⭐⭐' : '⭐⭐') : '', lines: [`Bạn đi ${me}/${GOAL} · Tuần lộc ${bot}/${GOAL}`, `${wrong} câu sai`], xp: win ? 50 + (GOAL - wrong) * 2 : 12 + me * 2, again: run, msg: win ? '' : 'Thử lại, lần này bạn sẽ nhanh hơn!' }); };
+    const end = win => { if (over) return; over = true; clearTimeout(bt); gameOver({ title: win ? 'Bạn thắng! 🎉' : 'Dê vàng về nhất!', emoji: win ? '🏆' : '🐐', good: win, stars: win ? (wrong <= 2 ? '⭐⭐⭐' : '⭐⭐') : '', lines: [`Bạn đi ${me}/${GOAL} · Dê vàng ${bot}/${GOAL}`, `${wrong} câu sai`], xp: win ? 50 + (GOAL - wrong) * 2 : 12 + me * 2, again: run, msg: win ? '' : 'Thử lại, lần này bạn sẽ nhanh hơn!' }); };
     const botStep = () => { if (over) return; bot++; pos(); if (bot >= GOAL) return end(false); bt = setTimeout(botStep, 4200 + Math.random() * 2400); };
     bt = setTimeout(botStep, 5000); onLeave(() => { over = true; clearTimeout(bt); });
     const next = () => {
